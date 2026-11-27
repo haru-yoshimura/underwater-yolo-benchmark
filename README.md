@@ -1,2 +1,82 @@
-# underwater-yolo-benchmark
-Benchmarking YOLO models for underwater marine animal detection on the Brackish Dataset (accuracy vs. speed, failure analysis in turbid water)
+# Underwater YOLO Benchmark
+
+Benchmarking YOLO object detectors for underwater marine animal detection on the **Brackish Dataset**, with a focus on the **accuracy vs. speed trade-off** and **how detection quality drops in low-visibility (turbid) water**.
+
+> Status: work in progress
+
+## Why this project
+
+Real-world underwater cameras (fish farms, environmental monitoring) deal with murky water, small objects, and limited compute. A model that scores well on average can still fail exactly where it matters. This project asks:
+
+1. How do YOLO models of different sizes compare in accuracy (mAP) and speed (FPS)?
+2. How does recall change as water visibility gets worse?
+3. Which classes and conditions cause the most failures, and why?
+
+## Dataset
+
+[Brackish Dataset](https://vap.aau.dk/the-brackish-dataset/) (Aalborg University): underwater footage from Limfjorden, Denmark, with bounding boxes for 6 classes: `fish`, `small_fish`, `crab`, `shrimp`, `jellyfish`, `starfish`.
+
+- Images are **not** included in this repository. Use `scripts/download_data.py`.
+- This project uses the YOLO-format export on Hugging Face (`dronefreak/Brackish`, CC BY 4.0, 11,739 / 1,467 / 1,468 train / val / test images).
+- Copyright of the dataset belongs to the original authors. Please cite:
+
+> M. Pedersen, J. B. Haurum, R. Gade, T. B. Moeslund, N. Madsen. "Detection of Marine Animals in a New Underwater Dataset with Varying Visibility." CVPR Workshops, 2019.
+
+## Method
+
+| Step | Script | Output |
+|---|---|---|
+| 1. Download data | `scripts/download_data.py` | `data/brackish/` |
+| 2. Train models | `scripts/train.py` | `runs/train/<model>/weights/best.pt` |
+| 3. Benchmark on test split | `scripts/benchmark.py` | `results/benchmark.csv` |
+| 4. Plot accuracy vs. speed | `scripts/plot_results.py` | `results/accuracy_vs_speed.png` |
+| 5. Visibility analysis | `scripts/analyze_visibility.py` | `results/recall_by_visibility.csv`, `.png` |
+
+**Visibility proxy:** the dataset has no turbidity labels, so each test image is scored by its grayscale RMS contrast (lower contrast ≈ murkier water) and split into quantile bins. Recall at IoU ≥ 0.5 is computed per bin.
+
+## Results
+
+_To be filled in after experiments._
+
+| Model | mAP50 | mAP50-95 | Precision | Recall | Inference (ms/img) | FPS |
+|---|---|---|---|---|---|---|
+| yolo11n | | | | | | |
+| yolo11s | | | | | | |
+| yolo11m | | | | | | |
+
+**Key findings**
+
+- _TBD_
+
+**Failure examples**
+
+- _TBD (add images of missed / false detections and explain them)_
+
+## Reproduce
+
+**Google Colab (recommended):** open `colab_pipeline.ipynb` and run the cells in order. Outputs are saved to Google Drive.
+
+**Local:**
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+python scripts/download_data.py
+python scripts/train.py --models yolo11n yolo11s yolo11m --epochs 50
+python scripts/benchmark.py --models yolo11n yolo11s yolo11m
+python scripts/plot_results.py
+python scripts/analyze_visibility.py --model yolo11s
+```
+
+Environment used: _fill in (GPU, CUDA, Python, ultralytics version)_
+
+## Limitations
+
+- RMS contrast is only a proxy for turbidity; lighting and background also affect it.
+- FPS depends heavily on hardware; compare models only within the same machine.
+- The class distribution is imbalanced (shrimp and jellyfish are rare).
+
+## License
+
+Code: MIT. Dataset: see the original source and its license.
