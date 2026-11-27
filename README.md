@@ -31,6 +31,7 @@ Real-world underwater cameras (fish farms, environmental monitoring) deal with m
 | 3. Benchmark on test split | `scripts/benchmark.py` | `results/benchmark.csv` |
 | 4. Plot accuracy vs. speed | `scripts/plot_results.py` | `results/accuracy_vs_speed.png` |
 | 5. Visibility analysis | `scripts/analyze_visibility.py` | `results/recall_by_visibility.csv`, `.png` |
+| 6. Failure gallery | `scripts/failure_gallery.py` | `results/failures/gallery.jpg` |
 
 **Visibility proxy:** the dataset has no turbidity labels, so each test image is scored by its grayscale RMS contrast (lower contrast ≈ murkier water) and split into quantile bins. Recall at IoU ≥ 0.5 is computed per bin.
 
@@ -67,6 +68,7 @@ python scripts/train.py --models yolo11n yolo11s yolo11m --epochs 50
 python scripts/benchmark.py --models yolo11n yolo11s yolo11m
 python scripts/plot_results.py
 python scripts/analyze_visibility.py --model yolo11s
+python scripts/failure_gallery.py --model yolo11s --bin Q1
 ```
 
 Environment used: _fill in (GPU, CUDA, Python, ultralytics version)_
